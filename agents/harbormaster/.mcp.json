@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "asset-exchange": {
+      "command": "/home/risshi/data/3dtool/.venv/bin/python",
+      "args": ["-m", "exchange.mcp_adapter"],
+      "env": {
+        "PYTHONPATH": "/home/risshi/data/3dtool",
+        "EXCHANGE_URL": "http://127.0.0.1:8765",
+        "EXCHANGE_AGENT": "Harbormaster"
+      }
+    }
+  }
+}

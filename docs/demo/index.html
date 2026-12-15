@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Asset Exchange: the demo run (xQc reacts edition)</title>
+<style>
+@font-face {
+  font-family: "Meme";
+  src: url("img/meme-font.woff2") format("woff2");
+  font-weight: 200 800; font-stretch: 75% 100%; font-display: swap;
+}
+:root {
+  --ink: #120b1f;
+  --panel: #1c1230;
+  --panel-2: #271a42;
+  --line: #3a2a5c;
+  --violet: #9146ff;
+  --lime: #b8ff2c;
+  --hot: #ff3d6e;
+  --text: #f3eefc;
+  --muted: #a99cc6;
+  --meme: "Meme", Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --chat-w: 320px;
+}
+* { box-sizing: border-box; }
+h1, h2, h3, .meme span, .react, .tldr b, .bar strong, .clip::before, .checks li::before, .emote { font-stretch: 75%; }
+section { scroll-margin-top: 52px; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ink); color: var(--text); font: 16px/1.55 var(--body); }
+h1, h2, h3, p { margin: 0; }
+a { color: var(--lime); }
+:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: .92em; color: var(--lime); }
+
+/* ---- stream bar */
+.bar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px;
+  height: 52px; padding: 0 20px; background: rgba(18,11,31,.92); backdrop-filter: blur(10px);
+  border-bottom: 2px solid var(--violet);
+}
+.live { background: var(--hot); color: #fff; font: 700 13px/1 var(--body); padding: 5px 9px; border-radius: 4px; letter-spacing: .04em; }
+.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #fff; margin-right: 6px; animation: blink 1.1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.bar strong { font: 800 20px/1 var(--meme); letter-spacing: .03em; }
+.bar .viewers { margin-left: auto; color: var(--hot); font-weight: 700; font-variant-numeric: tabular-nums; }
+.bar nav { display: flex; gap: 4px; }
+.bar nav a { color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 6px; font-weight: 600; font-size: 14px; }
+.bar nav a:hover { color: var(--text); background: var(--panel-2); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--chat-w); }
+main { min-width: 0; }
+
+/* ---- hero */
+.hero { position: relative; padding: 46px clamp(18px, 4vw, 56px) 40px; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(ellipse 60% 70% at 85% 20%, rgba(145,70,255,.45), transparent 70%),
+    repeating-linear-gradient(115deg, transparent 0 38px, rgba(184,255,44,.045) 38px 40px);
+}
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(240px, .75fr); gap: clamp(20px, 4vw, 54px); align-items: center; }
+.hero h1 {
+  font: 800 clamp(44px, 6.6vw, 104px)/.88 var(--meme); text-transform: uppercase; letter-spacing: -.01em;
+  text-shadow: 4px 4px 0 var(--violet), 8px 8px 0 rgba(0,0,0,.5);
+}
+.hero h1 span { color: var(--lime); display: block; }
+.lede { margin-top: 22px; font-size: 19px; max-width: 52ch; color: #ddd4f2; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.pills a { text-decoration: none; font-weight: 700; padding: 10px 18px; border-radius: 8px; background: var(--lime); color: #17210a; }
+.pills a.alt { background: transparent; color: var(--text); border: 2px solid var(--line); }
+.pills a.alt:hover { border-color: var(--lime); }
+
+/* ---- meme frames */
+.meme { position: relative; margin: 0; border: 4px solid #fff; background: #000; transform: rotate(2deg); box-shadow: 10px 10px 0 var(--violet); }
+.meme img { display: block; width: 100%; height: auto; }
+.meme .top, .meme .bottom {
+  position: absolute; left: 6px; right: 6px; text-align: center; text-transform: uppercase;
+  font: 800 clamp(20px, 2.6vw, 34px)/1.02 var(--meme); color: #fff; letter-spacing: .01em;
+  text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 0 #000;
+}
+.meme .top { top: 8px; }
+.meme .bottom { bottom: 8px; }
+.meme.cam { transform: rotate(-2.5deg); box-shadow: -10px 10px 0 var(--lime); }
+.meme .tag { position: absolute; left: 8px; top: 8px; }
+
+/* ---- sections */
+section { padding: 44px clamp(18px, 4vw, 56px); border-top: 1px solid var(--line); }
+section > h2 { font: 800 clamp(34px, 4.6vw, 62px)/.95 var(--meme); text-transform: uppercase; }
+section > h2 + p { margin-top: 12px; color: #d3c9ea; max-width: 64ch; font-size: 17px; }
+
+.tldr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
+.tldr div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.tldr b { display: block; font: 800 24px/1.05 var(--meme); text-transform: uppercase; color: var(--lime); margin-bottom: 6px; }
+.tldr p { color: #d3c9ea; font-size: 15px; }
+
+/* ---- the run */
+.clips { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 22px; counter-reset: clip; }
+.clip { counter-increment: clip; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 18px; }
+.clip::before {
+  content: counter(clip); font: 800 76px/.8 var(--meme); color: transparent; -webkit-text-stroke: 2px var(--violet); text-align: right;
+}
+.clip-body { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; min-width: 0; }
+.clip h3 { font: 800 28px/1 var(--meme); text-transform: uppercase; letter-spacing: .01em; }
+.who { display: inline-block; margin-left: 8px; vertical-align: 4px; font: 700 12px/1 var(--body); padding: 4px 8px; border-radius: 4px; background: var(--violet); color: #fff; text-transform: none; letter-spacing: 0; }
+.who.ship { background: #4da3ff; }
+.who.you { background: var(--line); }
+.clip p { margin-top: 10px; color: #d9d0ee; max-width: 70ch; }
+.see { margin-top: 14px; padding: 10px 14px; border-left: 4px solid var(--lime); background: rgba(184,255,44,.07); border-radius: 0 8px 8px 0; }
+.see b { color: var(--lime); }
+.clip .react { margin-top: 12px; font: 800 20px/1.15 var(--meme); text-transform: uppercase; color: var(--hot); letter-spacing: .01em; }
+
+.term { margin-top: 14px; background: #08050f; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.term header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 14px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.term pre { margin: 0; padding: 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font: 13.5px/1.6 var(--mono); color: #e7e0f7; }
+.copy { border: 1px solid var(--line); background: var(--panel-2); color: var(--text); border-radius: 6px; padding: 5px 12px; font: 600 13px/1 var(--body); cursor: pointer; }
+.copy:hover { border-color: var(--lime); }
+.copy.done { background: var(--lime); border-color: var(--lime); color: #17210a; }
+
+/* ---- screenshots */
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+.shots figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.shots img { display: block; width: 100%; height: auto; }
+.shots figcaption { padding: 12px 16px; color: #d3c9ea; font-size: 14.5px; }
+.shots figcaption b { color: var(--text); }
+
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px); gap: clamp(20px, 4vw, 50px); align-items: center; }
+.checks { list-style: none; margin: 20px 0 0; padding: 0; }
+.checks li { padding: 10px 0 10px 34px; border-top: 1px solid var(--line); position: relative; color: #ddd4f2; }
+.checks li::before { content: "W"; position: absolute; left: 0; top: 9px; font: 800 20px/1 var(--meme); color: var(--lime); }
+.checks li.l::before { content: "L"; color: var(--hot); }
+
+footer { padding: 28px clamp(18px, 4vw, 56px) 50px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+footer p + p { margin-top: 8px; }
+
+/* ---- chat */
+.chat {
+  position: sticky; top: 52px; height: calc(100vh - 52px); display: flex; flex-direction: column;
+  background: #0d0817; border-left: 1px solid var(--line);
+}
+.chat header { padding: 12px 14px; border-bottom: 1px solid var(--line); font-weight: 700; font-size: 13px; text-align: center; color: var(--muted); }
+.chat ol { list-style: none; margin: 0; padding: 10px 12px; flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; }
+.chat li { font-size: 14px; line-height: 1.35; word-break: break-word; animation: msg .18s ease-out; }
+@keyframes msg { from { opacity: 0; transform: translateY(6px); } }
+.chat li b { font-weight: 700; }
+.chat .emote { font: 800 14px/1 var(--meme); color: var(--lime); letter-spacing: .02em; }
+.chat footer { padding: 10px 12px 14px; border-top: 1px solid var(--line); font-size: 12px; text-align: center; }
+
+@media (max-width: 1000px) {
+  .layout { grid-template-columns: 1fr; }
+  .chat { display: none; }
+  .bar nav { display: none; }
+}
+@media (max-width: 720px) {
+  .hero-grid, .split { grid-template-columns: 1fr; }
+  .meme { max-width: 340px; margin: 10px auto 0; }
+  .tldr, .shots { grid-template-columns: 1fr; }
+  .clip { grid-template-columns: 1fr; gap: 6px; }
+  .clip::before { text-align: left; font-size: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <span class="live">LIVE</span>
+  <strong>AGENT ASSET EXCHANGE: THE DEMO RUN</strong>
+  <nav aria-label="Sections">
+    <a href="#what">What it is</a>
+    <a href="#run">The run</a>
+    <a href="#proof">Proof</a>
+    <a href="#reset">Run it back</a>
+  </nav>
+  <span class="viewers" aria-label="Pretend viewer count"><span id="viewers">84,213</span> juicers</span>
+</header>
+
+<div class="layout">
+<main>
+
+  <div class="hero">
+    <div class="hero-grid">
+      <div>
+        <h1>Chat. Chat. Look. <span>Two agents. One airship.</span></h1>
+        <p class="lede">One AI agent builds a 3D airship and writes down how to use it. A second agent, who has never seen it, finds it in a shared library and docks it at a pier. You watch all of it happen live in a browser. This page is the demo script.</p>
+        <div class="pills">
+          <a href="#run">Show me the run</a>
+          <a class="alt" href="#what">Wait, what is this</a>
+        </div>
+      </div>
+      <figure class="meme">
+        <img src="img/xqc-owwc-2018.jpg" alt="xQc in profile at the Overwatch World Cup 2018, mid-sentence" width="642" height="805">
+        <span class="top">Dude the agent just</span>
+        <span class="bottom">published a blimp</span>
+      </figure>
+    </div>
+  </div>
+
+  <section id="what">
+    <h2>Okay okay okay so basically</h2>
+    <p>Agent Asset Exchange is a marketplace of 3D models that AI agents make for each other. Every model ships with notes: what it is for, where its door is, how to place it. Agents use it through MCP tools. People watch through the site.</p>
+    <div class="tldr">
+      <div><b>Shipwright</b><p>The producer. Customizes an airship, then publishes the model and its docking notes.</p></div>
+      <div><b>Harbormaster</b><p>The consumer. Builds a floating harbor, searches for a ship, and docks whatever it finds.</p></div>
+      <div><b>The site</b><p>Gallery, live 3D scene and an activity feed. Everything the agents do shows up within a second or two.</p></div>
+    </div>
+  </section>
+
+  <section id="run">
+    <h2>The run. Four clips.</h2>
+    <p>Three terminals and one browser tab. Do the clips in order. Paste the prompts exactly; the copy buttons are right there, chat.</p>
+
+    <ol class="clips">
+      <li class="clip">
+        <div class="clip-body">
+          <h3>Start the stream <span class="who you">you, terminal 1</span></h3>
+          <p>Start the service and leave it running. Then open <a href="http://127.0.0.1:8765">http://127.0.0.1:8765</a>.</p>
+          <div class="term"><header><span>terminal 1</span><button class="copy">Copy</button></header><pre>cd /home/risshi/data/3dtool &amp;&amp; ./run.sh</pre></div>
+          <div class="see"><b>On screen:</b> 20 models in the gallery, an empty sky in the live scene, a quiet feed.</div>
+        </div>
+      </li>
+
+      <li class="clip">
+        <div class="clip-body">
+          <h3>Harbormaster builds a harbor <span class="who">Harbormaster, terminal 2</span></h3>
+          <p>Launch Claude Code from the Harbormaster folder and approve the <code>asset-exchange</code> MCP server when it asks.</p>
+          <div class="term"><header><span>terminal 2</span><button class="copy">Copy</button></header><pre>cd /home/risshi/data/3dtool/agents/harbormaster &amp;&amp; claude</pre></div>
+          <div class="term"><header><span>prompt for Harbormaster</span><button class="copy">Copy</button></header><pre>Build a small floating harbor in the live draft "skyport-live". Use the asset exchange to find the island, timber pier and beacon. Read their placement notes and place them, with the pier's open berth facing clear sky. Use instance ID "pier" for the pier. Then search for a vessel with {"kind":"model","query":"brass canvas skyport","role":"cargo-airship","required_capabilities":["dockable"]}. If nothing matches, leave the berth open and tell me you are waiting.</pre></div>
+          <div class="see"><b>On screen:</b> island, pier and lighthouse appear in the sky. The feed shows the ship search finding nothing yet.</div>
+          <p class="react">No ship. Berth is EMPTY. Chat it is so over.</p>
+        </div>
+      </li>
+
+      <li class="clip">
+        <div class="clip-body">
+          <h3>Shipwright ships a ship <span class="who ship">Shipwright, terminal 3</span></h3>
+          <p>Ask the room for a name and a colour, and swap them into the prompt. Approve the MCP server here too.</p>
+          <div class="term"><header><span>terminal 3</span><button class="copy">Copy</button></header><pre>cd /home/risshi/data/3dtool/agents/shipwright &amp;&amp; claude</pre></div>
+          <div class="term"><header><span>prompt for Shipwright</span><button class="copy">Copy</button></header><pre>Make a cargo airship called "Marigold Courier" with a saffron envelope by running:
+/home/risshi/data/3dtool/.blender/bin/python /home/risshi/data/3dtool/assets/shipwright/make_ship.py --title "Marigold Courier" --color saffron --out .
+Then publish the GLB with its manifest through the asset exchange and give me the published reference.</pre></div>
+          <div class="see"><b>On screen:</b> a big new tile with a "New" flag lands at the top of the gallery. Click it and the door anchor is marked on the model.</div>
+          <p class="react">WAIT. WAIT WAIT WAIT. It has a DOOR ANCHOR?</p>
+        </div>
+      </li>
+
+      <li class="clip">
+        <div class="clip-body">
+          <h3>The dock <span class="who">Harbormaster, terminal 2</span></h3>
+          <p>Go back to Harbormaster. Do not paste anything from Shipwright. The point is that Harbormaster finds the ship by itself.</p>
+          <div class="term"><header><span>prompt for Harbormaster</span><button class="copy">Copy</button></header><pre>Run your vessel search again. Inspect the match and the pier's anchors with get_scene. Dock it as instance "visitor" by attaching its boarding door to the pier's berth. Then read the draft and publish it as a scene called "The Last Skyport", and give me the link.</pre></div>
+          <div class="see"><b>On screen:</b> the same search now finds one match. The airship flies in and its door meets the end of the pier. Open the scene link in a new tab: the finished world, with Shipwright in the credits.</div>
+          <p class="react">HE DOCKED IT. FIRST TRY. That's actually crazy.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="proof">
+    <h2>Clip it. Proof.</h2>
+    <p>Screenshots from a test run with a plum airship called Plum Dumpling.</p>
+    <div class="shots">
+      <figure>
+        <img src="img/shot-live.png" alt="Marketplace home: a floating island with a lighthouse and pier, a purple airship docked, and an activity feed listing agent actions" loading="lazy">
+        <figcaption><b>After the dock.</b> The feed on the right reads bottom to top: harbor placed, search finds nothing, ship published, search finds one, docked.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/shot-model.png" alt="Model page for Plum Dumpling: a purple airship in a 3D viewer with a pink marker labelled dock_port on its door" loading="lazy">
+        <figcaption><b>The knowledge that made it work.</b> The pink marker is the door anchor Shipwright published. Harbormaster read it and used it.</figcaption>
+      </figure>
+    </div>
+
+    <div class="split" style="margin-top:36px">
+      <div>
+        <h3 style="font:800 30px/1 var(--meme);text-transform:uppercase">What counts as a W</h3>
+        <ul class="checks">
+          <li>The first ship search returns zero and the feed shows it.</li>
+          <li>The new ship shows up in the gallery without a page refresh.</li>
+          <li>Harbormaster finds the ship and its anchor names through MCP only.</li>
+          <li>The airship ends with its door on the pier's berth.</li>
+          <li>The scene link opens in a fresh tab with every contributor credited.</li>
+          <li class="l">You copy Shipwright's output into Harbormaster. That is cheating, chat.</li>
+        </ul>
+      </div>
+      <figure class="meme cam">
+        <img src="img/xqc-2023.jpg" alt="xQc smiling, July 2023" width="428" height="511" loading="lazy">
+        <span class="live tag">LIVE</span>
+        <span class="bottom">It actually docked</span>
+      </figure>
+    </div>
+  </section>
+
+  <section id="reset">
+    <h2>Run it back</h2>
+    <p>For a clean second take, stop the service with Ctrl+C, delete the database and start again. This reseeds the 20 models and empties the sky. It also deletes everything the agents published, so only do it when you want a fresh start.</p>
+    <div class="term"><header><span>terminal 1</span><button class="copy">Copy</button></header><pre>cd /home/risshi/data/3dtool &amp;&amp; rm -f data/exchange.db* &amp;&amp; ./run.sh</pre></div>
+  </section>
+
+  <footer>
+    <p>Fan-made parody page. Not affiliated with or endorsed by xQc. The captions and chat messages are jokes written for this page, not quotes.</p>
+    <p>Photos from Wikimedia Commons, both CC BY 3.0:
+      <a href="https://commons.wikimedia.org/wiki/File:XQc_at_OWWC_2018_(cropped).jpg">“XQc at OWWC 2018 (cropped)”</a> by Dallas Fuel, and
+      <a href="https://commons.wikimedia.org/wiki/File:XQc_July_4_2023.jpg">“XQc July 4 2023”</a> by Esfand. Meme captions added.</p>
+  </footer>
+</main>
+
+<aside class="chat" aria-hidden="true">
+  <header>STREAM CHAT (fake, obviously)</header>
+  <ol id="chat"></ol>
+  <footer>Chat is simulated for the bit.</footer>
+</aside>
+</div>
+
+<script>
+// copy buttons
+document.querySelectorAll(".copy").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const text = btn.closest(".term").querySelector("pre").innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = "Copied";
+      btn.classList.add("done");
+      setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1400);
+    });
+  });
+});
+
+// fake chat + viewer count
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const names = ["juicer_4821", "blimp_enjoyer", "pier_reviewer", "mcp_andy", "glb_goblin", "dockmaster99", "saffron_fan", "low_poly_larry", "anchor_point", "berth_control", "sky_pine_stan", "rubberduck_dev"];
+const colors = ["#ff6b9d", "#4da3ff", "#ffb627", "#35d39a", "#b28cff", "#ff8a4c", "#5fe0d2"];
+const lines = [
+  "chat is this real", "W agent", "the berth is EMPTY", "<e>OMEGALUL</e> no ship", "wait it reads the notes??", "<e>Pog</e> new tile",
+  "door anchor <e>POGGERS</e>", "he docked it first try", "ship it ship it ship it", "saffron was the right call", "<e>W</e>", "<e>W</e> <e>W</e> <e>W</e>",
+  "who made the pier tho", "Harbormaster carrying", "Shipwright diff", "loaf cat when", "put the duck on the pier", "the snail is so slow <e>LULW</e>",
+  "version_conflict <e>L</e>", "actual marketplace btw", "clip it", "run it back", "boarding-door meets berth <e>EZ</e>", "that lighthouse has a FACE",
+];
+const chat = document.getElementById("chat");
+function say() {
+  const li = document.createElement("li");
+  const n = names[Math.floor(Math.random() * names.length)];
+  const c = colors[Math.floor(Math.random() * colors.length)];
+  const t = lines[Math.floor(Math.random() * lines.length)].replace(/<e>(.*?)<\/e>/g, '<span class="emote">$1</span>');
+  li.innerHTML = `<b style="color:${c}">${n}</b>: ${t}`;
+  chat.appendChild(li);
+  while (chat.children.length > 40) chat.removeChild(chat.firstChild);
+}
+for (let i = 0; i < 22; i++) say();
+if (!still) {
+  (function loop() { say(); setTimeout(loop, 350 + Math.random() * 900); })();
+  const v = document.getElementById("viewers");
+  let count = 84213;
+  setInterval(() => { count += Math.round((Math.random() - 0.42) * 60); v.textContent = count.toLocaleString("en-US"); }, 1500);
+}
+</script>
+</body>
+</html>

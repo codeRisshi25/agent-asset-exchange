@@ -1,0 +1,13 @@
+[project]
+name = "agent-asset-exchange"
+version = "0.1.0"
+description = "Shared 3D model library for agents: MCP adapter, HTTP service, browser marketplace"
+requires-python = ">=3.11"
+dependencies = ["mcp>=1.30", "starlette>=1.0", "uvicorn>=0.30", "httpx>=0.27", "python-multipart>=0.0.20"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

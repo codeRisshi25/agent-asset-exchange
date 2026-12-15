@@ -1,0 +1,15 @@
+.venv/
+.blender/
+.cache/
+.pytest_cache/
+__pycache__/
+*.pyc
+data/
+node_modules/
+web/dist/
+*.tsbuildinfo
+# per-agent session state and demo output
+agents/*/.claude/
+agents/*/*.glb
+agents/*/*.json
+!agents/*/.mcp.json
